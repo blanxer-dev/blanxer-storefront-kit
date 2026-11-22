@@ -129,7 +129,7 @@ describe('payment methods', () => {
   it('every website plan takes online payments when the API sends no plan_info: Elite too', () => {
     const online = paymentMethodsFor(full, { codAllowed: false }).map((m) => m.name);
     expect(online.length).toBe(8);
-    for (const plan of ['basic', 'premium', 'plus', 'platinum', 'elite']) {
+    for (const plan of ['basic', 'premium', 'plus', 'platinum', 'elite', 'enterprise']) {
       expect(hasOnlinePayments({ plan }), plan).toBe(true);
       expect(paymentMethodsFor({ ...full, plan }, { codAllowed: false }).map((m) => m.name), plan).toEqual(online);
     }

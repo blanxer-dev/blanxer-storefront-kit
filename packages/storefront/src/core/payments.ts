@@ -2,13 +2,14 @@ import type { PaymentMethod, PaymentMethodName, Store } from './types.js';
 
 /**
  * Plans that may take online payments (blanxer.com/pricing, 2026-11): Premium, Business Plus
- * (`plus`), Platinum, Elite, and Basic (no longer sold; its stores keep it). Free stores and the
+ * (`plus`), Platinum, Elite, Enterprise (agreed with Blanxer, never on sale) and Basic (no longer
+ * sold; its stores keep it). Free stores and the
  * POS-only plan are COD-only.
  *
  * This list is only the fallback. The API sends `plan_info.features` with the store and that is
  * the store's answer: use `hasOnlinePayments(store)`.
  */
-export const PAID_PLANS = ['basic', 'premium', 'plus', 'platinum', 'elite'];
+export const PAID_PLANS = ['basic', 'premium', 'plus', 'platinum', 'elite', 'enterprise'];
 export const isPaidPlan = (plan?: string): boolean => PAID_PLANS.includes(String(plan || '').trim().toLowerCase());
 
 /**
@@ -26,7 +27,7 @@ export const planName = (store?: Partial<Store> | null): string => {
   const plan = String(store?.plan || '').trim();
   const info = store?.plan_info;
   if (info?.name && String(info.plan ?? plan) === plan) return info.name;
-  const names: Record<string, string> = { premium: 'Premium', plus: 'Business Plus', platinum: 'Platinum', elite: 'Elite', basic: 'Basic', pos: 'POS' };
+  const names: Record<string, string> = { premium: 'Premium', plus: 'Business Plus', platinum: 'Platinum', elite: 'Elite', enterprise: 'Enterprise', basic: 'Basic', pos: 'POS' };
   return names[plan.toLowerCase()] || plan || 'Free';
 };
 

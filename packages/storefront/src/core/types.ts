@@ -46,13 +46,15 @@ export interface StorePlugin {
 export interface PlanInfo extends Loose {
   /** '' = free */
   plan?: string;
-  /** "Premium", "Business Plus", "Platinum", "Elite", "Basic", "POS", "Free" */
+  /** "Premium", "Business Plus", "Platinum", "Elite", "Enterprise", "Basic", "POS", "Free" */
   name?: string;
   active?: boolean;
   legacy?: boolean;
   on_sale?: boolean;
   qr_fee?: number;
   ai_level?: string;
+  /** features Blanxer gave this store on top of its plan (each already true in `features`) */
+  addons?: string[];
   features?: {
     website?: boolean;
     online_payments?: boolean;
