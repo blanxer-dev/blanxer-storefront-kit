@@ -135,7 +135,8 @@
           "src/services/delete-orders.ts",
           "src/services/customer-search.ts",
           "src/services/order-money.ts",
-          "src/hooks/useOrderPages.ts"
+          "src/hooks/useOrderPages.ts",
+          "src/services/bulk-status.ts"
         ],
         "storefront": [
           "src/features/tracking",
@@ -267,7 +268,6 @@
         ],
         "dashboard": [
           "src/features/checkout_settings",
-          "src/features/store_setting/DeliveryCharge.tsx",
           "src/features/store_setting/StorefrontFeatures.tsx"
         ],
         "storefront": [
@@ -735,7 +735,6 @@
           "src/services/upaye",
           "src/core/helpers/courier-phone.ts",
           "src/core/constants/aramex.ts",
-          "src/core/constants/ncm.ts",
           "src/core/constants/delivery_cost_code.ts"
         ],
         "dashboard": [
@@ -1162,7 +1161,8 @@
           "src/services/product-images.ts",
           "src/services/barcode-match.ts",
           "src/services/bundle-picks.ts",
-          "src/hooks/useImageUrl.ts"
+          "src/hooks/useImageUrl.ts",
+          "src/services/product-custom-fields.ts"
         ],
         "storefront": [
           "src/features/all_products",
@@ -1989,6 +1989,7 @@
         "backend:tests/auth/customer-otp.test.ts",
         "backend:tests/plans/catalog.test.ts",
         "backend:tests/plans/subscription.test.ts",
+        "backend:tests/plans/manage.test.ts",
         "dashboard:src/shared/constants/plans.test.ts",
         "app:src/constants/plan.test.ts"
       ],
@@ -2080,7 +2081,6 @@
         "Plans live in one place: backend src/core/constants/plans.ts (ids, names, prices, renewal prices, features, what a store from before the 2026-11 pricing keeps). Gates call it (isPremiumStore, canUsePos, planIncludes, storeHas); clients read plan_info (dashboard usePlan, app useStorePlan) and keep only a fallback copy. Never write a plan list anywhere else: tests/plans/catalog.test.ts reads the source for one.",
         "Uninstalling a plugin, a plan downgrade or a subscription expiring must switch off or ignore every setting that needed it (see the settings table).",
         "The generic store save must not overwrite fields that have their own endpoint (checkout.fulfilment, limits, advance).",
-        "Plans live in one place: backend src/core/constants/plans.ts (ids, names, prices, renewal prices, features, what a store from before the 2026-11 pricing keeps). Gates call it (isPremiumStore, canUsePos, planIncludes, storeHas); clients read plan_info (dashboard usePlan, app useStorePlan) and keep only a fallback copy. Never write a plan list anywhere else: tests/plans/catalog.test.ts reads the source for one.",
         "An existing store must not lose anything on a plan change: a store created before the cutover keeps what its plan could do before (LEGACY_FEATURES, plan-rules PL-8 to PL-12). New limits are applied by the screens, not refused by the API."
       ],
       "links": [
@@ -2665,7 +2665,6 @@
           "src/services/redis",
           "src/services/ws",
           "src/services/instagram",
-          "src/services/ird",
           "src/services/mirrago",
           "src/services/expo_express",
           "src/features/mirrago",
@@ -2755,8 +2754,8 @@
         {
           "what": "at least one online payment method (onlineMethodsOf)",
           "feature": "payments",
-          "handled": "read time; on save in PR #386 (AP-24, open)",
-          "note": "advanceFor needs hasGateway, so the quote asks no advance; check_domain still says enabled until #386."
+          "handled": "read time + on save (AP-24, #386 merged 2026-11)",
+          "note": "advanceFor needs hasGateway, so the quote asks no advance;"
         },
         {
           "what": "a web plan",
@@ -2798,7 +2797,7 @@
         {
           "what": "at least one online payment method",
           "feature": "payments",
-          "handled": "read time; on save in PR #386"
+          "handled": "read time + on save (AP-24)"
         }
       ]
     },
