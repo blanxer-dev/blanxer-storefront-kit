@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.5.0
+
+### Selling from several stores (pooled stores)
+
+Needs the Blanxer backend from the multi-outlet release. Older backends send no `online_fulfilment`, and every store that doesn't sell from several stores (`online_fulfilment.checkout_plan: false`) works exactly as in 0.4.0: same delivery calculation, same order body, no new calls.
+
+- **Checkout (pooled stores):** priced by the server's checkout plan (`POST /order/public/checkout-plan`) instead of the delivery table: the delivery (one charge per location the items ship from), cash-on-delivery rule, advance (one for the whole checkout) and total. Stores on Offers keep the quote's goods and offers. Place order waits for the plan of the current cart; a failed plan call shows today's numbers (the server plans the order itself).
+- **Parcels:** two or more parcels add "Arrives in 2 parcels" to the summary, with each parcel's store, what is in it and its delivery, and "Delivery: Pokhara Rs 150 · Butwal free". One parcel looks as before. The payment methods are unchanged.
+- **The quoted charge is final:** the order sends `checkout_plan_id`. A 409 `CHECKOUT_PLAN_STALE` shows the fresh plan, the server's words and what changed, and waits for the shopper to place again.
+- **Order page:** a split checkout lists every order with the store it ships from and its status, and says when the parcels changed on create; cancel asks "Only this parcel" or "All N parcels". Cancelling all parcels says which were cancelled and which weren't (`group_results`).
+- **Paying a split checkout:** one payment for the whole checkout. The eSewa / NPX form never posts the init's `checkout_group` / `orders[]`. A pooled checkout with nothing left to pay online (`amount_to_pay: 0`) starts no payment and goes to the order page.
+- **Product page:** `AddToCart` shows one "Available at" line under the price when the store turns on showing stores (bands only; `showStores` prop): every store → "Available at all 13 stores"; 3 or fewer → named ("Available at Pokhara, Butwal (few left)"); more → the first 2 + "+N more · See stores". "See stores" opens the list (a modal; a bottom sheet on phones): store, city, "In stock" / "Few left", a Pickup tag, a search box above 8 stores. Line and list follow the picked variant, in the routing order of the city the shopper chose at checkout (`?place=`), else the pool order.
+- **`/core`:** `plan.ts` (`onlineFulfilmentOf`, `usesCheckoutPlan`, `showsStores`, `checkoutPlanBody`, `checkoutPlanKey`, `toCheckoutPlan`, `planDelivery`, `withPlan`, `parcelRows`, `parcelsTitle`, `deliveryByLocation`, `planLineName`, `planOrderFields`, `staleCheckoutPlan`, `planChanges`, `checkoutGroupOf`, `checkoutOrders`, `orderNumbersText`, `groupOrderRows`, `placedCheckoutNote`, `PLAN_CHANGED_NOTE`, `gatewayFormFields`, `GATEWAY_GROUP_KEYS`, `nothingDueOnline`, `groupCancelResult`, `toStoreAvailability`, `storesWith`, `availableAtText`, `storesLine`, `storeRows`, `filterStoreRows`, `NAMES_UP_TO`, `SEARCH_FROM`, `SHOPPER_CITY_KEY`); `quoteCheckout({ plan })`; `buildOrderPayload({ checkoutPlanId })`; `toClientStore` passes `online_fulfilment`. Types `OnlineFulfilment`, `CheckoutPlan`, `CheckoutPlanRequest`, `PlanParcel`, `PlanLine`, `ParcelRow`, `CheckoutGroup`, `CheckoutOrderRow`, `LinkedOrder`, `GroupOrderRow`, `PlacedCheckoutNote`, `StoreAvailability`; `Store.online_fulfilment`; `OrderResponse.checkout_group / orders / plan_changed`; `PublicOrder.checkout_group / linked_orders`; `STORAGE_KEYS.placedCheckout`.
+- **`/client`:** `checkoutPlan(body)`, `storeAvailability(storeId, productId, init?, place?)` (never throws except an abort), `shopperCity()` / `rememberShopperCity(city)`, `cancelOrder({ scope })`; payment starts type `checkout_group` / `orders` (`GroupPaymentShare`).
+- **`/react`:** `useCheckoutPlan`, `PlanParcels`, `PlanNotice`, `CheckoutParcels`, `StoreAvailabilityLine`, `StoreListModal`, `useStoreAvailability`, `Modal sheet`, `readPlacedCheckout`, `savePlacedCheckout`; `AddToCart showStores`.
+- **Styles:** `bx-plan-*`, `bx-checkout-parcels`, `bx-store-availability`, `bx-cancel-scope`.
+
 ## 0.4.0
 
 ### Store pickup
