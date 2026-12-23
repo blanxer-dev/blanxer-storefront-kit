@@ -125,10 +125,9 @@ const loadOffers = (storeId: string, force = false): Promise<OffersResponse> => 
 export function OffersProvider({ children }: { children: ReactNode }) {
   const { store, storeId } = useBlanxer();
   const hint = offersPlugin(store);
-  // no offers plugin on the store → coupon flow at once, without asking the API
-  const asks = !!hint?.enabled;
+  // every store has Offers, with or without an `offers` plugin entry, so the API is always asked
   const [list, setList] = useState<OffersResponse | null>(null);
-  const [ready, setReady] = useState(!asks);
+  const [ready, setReady] = useState(false);
   const [disabled, setDisabled] = useState(false);
   const [code, setCodeState] = useState('');
   const [removedOffers, setRemoved] = useState<string[]>([]);
@@ -136,7 +135,7 @@ export function OffersProvider({ children }: { children: ReactNode }) {
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
-    if (!storeId || !asks) {
+    if (!storeId) {
       setReady(true);
       return;
     }
@@ -149,7 +148,7 @@ export function OffersProvider({ children }: { children: ReactNode }) {
     return () => {
       alive = false;
     };
-  }, [storeId, tick, asks]);
+  }, [storeId, tick]);
 
   // the code: `?promo=` on this URL wins, else what's saved (BlanxerProvider saves `?promo=` too)
   useEffect(() => {
@@ -226,7 +225,7 @@ export function OffersProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(() => setTick((t) => t + 1), []);
   const disable = useCallback(() => setDisabled(true), []);
 
-  const enabled = asks && !disabled && !!list?.enabled;
+  const enabled = !disabled && !!list?.enabled;
   const value = useMemo<OffersContextValue>(
     () => ({
       ready,
