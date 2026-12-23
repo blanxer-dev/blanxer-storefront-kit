@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1
+
+### Offers on every store
+
+- **`OffersProvider`** asks `GET /public/promotions/:store_id` for every store. Since 2026-10-20 every Blanxer store has Offers, but newer stores have no `offers` plugin in their document, and the package skipped them: their offers didn't show and their codes answered "Coupan not found". The server's answer still decides; a 404, a network error or `enabled: false` keeps the coupon flow.
+- Sites that pass the store through the starter's `browserStore()` already work and can keep it.
+
 ## 0.4.0
 
 ### Store pickup
